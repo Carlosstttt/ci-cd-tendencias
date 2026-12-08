@@ -40,3 +40,13 @@ jobs:
       - name: Push Docker image
         if: github.event_name == 'push'
         run: docker push ghcr.io/carlosstttt/ci-cd-tendencias:latest
+      - name: Probrar conexion ssh
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          password: ${{ secrets.PASSWOR_USER }}
+          port: ${{ secrets.VPS_PORT }}
+          script: |
+            echo "✅ Conexión exitosa desde GitHub Actions"
+            ls
