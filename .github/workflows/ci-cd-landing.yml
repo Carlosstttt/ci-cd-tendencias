@@ -1,0 +1,42 @@
+name: ci - cd 
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build-and-publish:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Verificar sintaxis de app.py
+        run: python -m py_compile app.py
+
+      - name: Login en GitHub Container Registry
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+
+      - name: Construir imagen Docker
+        run: docker build -t ghcr.io/carlosstttt/ci-cd-tendencias:latest .
+
+      - name: Push Docker image
+        if: github.event_name == 'push'
+        run: docker push ghcr.io/carlosstttt/ci-cd-tendencias:latest

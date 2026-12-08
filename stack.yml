@@ -1,0 +1,11 @@
+version: "3.8"
+
+services:
+  landing-web:
+    image: ghcr.io/carlosstttt/ci-cd-tendencias:latest
+    ports:
+      - "5000:5000"
+    deploy:
+      replicas: 2
+      restart_policy:
+        condition: on-failure
