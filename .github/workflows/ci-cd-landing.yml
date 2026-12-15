@@ -55,7 +55,7 @@ jobs:
         with:
           host: ${{ secrets.VPS_HOST }}
           username: ${{ secrets.VPS_USER }}
-          password: ${{ secrets.PASSWOR_USER }}
+          password: ${{ secrets.PASSWORD_USER }}
           port: ${{ secrets.VPS_PORT }}
           source: "Dockerfile,requirements.txt"
           target: "/home/${{secrets.VPS_USER}}/python"
