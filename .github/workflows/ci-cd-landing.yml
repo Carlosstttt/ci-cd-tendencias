@@ -1,4 +1,4 @@
-name: ci - cd 
+name: ci - cd
 
 on:
   push:
@@ -38,9 +38,11 @@ jobs:
         run: docker build -t ghcr.io/carlosstttt/ci-cd-tendencias:latest .
 
       - name: Push Docker image
-        if: github.event_name == 'push'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: docker push ghcr.io/carlosstttt/ci-cd-tendencias:latest
-      - name: Probrar conexion ssh
+
+      - name: Probar conexion ssh
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: appleboy/ssh-action@v1
         with:
           host: ${{ secrets.VPS_HOST }}
@@ -50,12 +52,28 @@ jobs:
           script: |
             echo "✅ Conexión exitosa desde GitHub Actions"
             ls
-      - name: Pasar a  archivos via scp
+
+      - name: Pasar archivos via scp
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: appleboy/scp-action@v1
         with:
           host: ${{ secrets.VPS_HOST }}
           username: ${{ secrets.VPS_USER }}
           password: ${{ secrets.PASSWORD_USER }}
           port: ${{ secrets.VPS_PORT }}
-          source: "Dockerfile,requirements.txt"
-          target: "/home/${{secrets.VPS_USER}}/python"
+          source: "Dockerfile,requirements.txt,stack.yml"
+          target: "/home/${{ secrets.VPS_USER }}/python"
+
+      - name: Desplegar stack en Docker Swarm
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          password: ${{ secrets.PASSWORD_USER }}
+          port: ${{ secrets.VPS_PORT }}
+          script: |
+            echo "🚀 Desplegando servicios..."
+            cd /home/${{ secrets.VPS_USER }}/python
+            docker pull ghcr.io/carlosstttt/ci-cd-tendencias:latest
+            docker stack deploy -c stack.yml landing-stack
