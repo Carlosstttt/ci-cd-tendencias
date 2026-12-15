@@ -45,8 +45,17 @@ jobs:
         with:
           host: ${{ secrets.VPS_HOST }}
           username: ${{ secrets.VPS_USER }}
-          password: ${{ secrets.PASSWOR_USER }}
+          password: ${{ secrets.PASSWORD_USER }}
           port: ${{ secrets.VPS_PORT }}
           script: |
             echo "✅ Conexión exitosa desde GitHub Actions"
             ls
+      - name: Pasar a  archivos via scp
+        uses: appleboy/scp-action@v1
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          password: ${{ secrets.PASSWOR_USER }}
+          port: ${{ secrets.VPS_PORT }}
+          source: "Dockerfile,requirements.txt"
+          target: "/home/${{secrets.VPS_USER}}/python"
